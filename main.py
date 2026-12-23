@@ -17,7 +17,6 @@ class CardDeck:
                 return card_type
 
 
-
 class Entity:
     def __init__(self):
         self.hand: list[str] = []
@@ -56,6 +55,15 @@ class Entity:
         if self.hand_value > 21:
             self.has_burst = True
 
+
+class Player(Entity):
+    pass
+
+
+class Dealer(Entity):
+    pass
+
+
 class GameManager:
     def __init__(self):
         pass
@@ -65,11 +73,13 @@ class GameManager:
         for card in dealer.hand:
             print(f' {card}', end='')
         print()
+        print(f'(Hand Value: {dealer.hand_value})')
 
         print(f'Player:', end='')
         for card in player.hand:
             print(f' {card}', end='')
         print()
+        print(f'(Hand Value: {player.hand_value})')
 
     def initiilize_game(self, player: Entity, dealer: Entity, deck: CardDeck) -> None:
         for _ in range(2):
@@ -80,24 +90,64 @@ class GameManager:
                 drawn_card: str = deck.picked_up()
                 dealer.update(drawn_card)
 
+    def take_player_turn(self, player: Player, card_deck:CardDeck) -> str:
+        while True:
+            player_choice: str = input("Would you like to Hit?/ (y/n):")
+            if not player_choice in ['y', 'n']:
+                print('That is not a valid input...')
+                continue
 
-class Player(Entity):
-    pass
+            break
 
-class Dealer(Entity):
-    pass
+        if player_choice == 'y':
+            player.update(card_deck.picked_up())
+
+        return player_choice
+
+    def take_dealer_turn(self, dealer: Dealer, card_deck: CardDeck) -> None:
+        dealer.update(card_deck.picked_up())
+
+    def determine_winner(self, player: Entity, dealer: Entity) -> None:
+        if player.hand_value == 21:
+            print('You win!')
+        elif player.hand_value > dealer.hand_value:
+            print('You win!')
+        elif dealer.has_burst:
+            print('You win!')
+        elif player.hand_value == dealer.hand_value:
+            print('Draw...')
+        else:
+            print('You lose...')
+
 
 def main() -> None:
-    blackjack: int = 21
-
     card_deck: CardDeck = CardDeck()
     player: Player = Player()
     dealer: Dealer = Dealer()
     gm: GameManager = GameManager()
 
     gm.initiilize_game(player, dealer, card_deck)
-    gm.display(player, dealer)
 
+    player_choice: str = None
+    while not player.has_burst:
+        gm.display(player, dealer)
+        player_choice = gm.take_player_turn(player, card_deck)
+
+        if player_choice == 'n':
+            break
+
+
+    if player.has_burst:
+        gm.display(player, dealer)
+        print('You busted! You lose..')
+        return
+
+    while dealer.hand_value <= 16:
+        gm.display(player, dealer)
+        gm.take_dealer_turn(dealer, card_deck)
+
+    gm.display(player, dealer)
+    gm.determine_winner(player, dealer)
 
 if __name__ == '__main__':
     main()
