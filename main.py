@@ -58,42 +58,44 @@ class Entity:
 
 class GameManager:
     def __init__(self):
-        pass
+        self.card_deck: CardDeck = CardDeck()
+        self.player: Entity = Entity()
+        self.dealer: Entity = Entity()
 
-    def display_before(self, player: Entity, dealer: Entity) -> None:
+    def display_before(self) -> None:
         print('Dealer:', end='')
-        print(f' {dealer.hand[0]} *')
-        print(f'(Hand Value: {dealer.hand[0]}?)')
+        print(f' {self.dealer.hand[0]} *')
+        print(f'(Hand Value: {self.dealer.hand[0]}?)')
 
         print('Player:', end='')
-        for card in player.hand:
+        for card in self.player.hand:
             print(f' {card}', end='')
         print()
-        print(f'(Hand Value: {player.hand_value})')
+        print(f'(Hand Value: {self.player.hand_value})')
 
-    def display_after(self, player: Entity, dealer: Entity) -> None:
+    def display_after(self) -> None:
             print(f'Dealer:', end='')
-            for card in dealer.hand:
+            for card in self.dealer.hand:
                 print(f' {card}', end='')
             print()
-            print(f'(Hand Value: {dealer.hand_value})')
+            print(f'(Hand Value: {self.dealer.hand_value})')
     
             print(f'Player:', end='')
-            for card in player.hand:
+            for card in self.player.hand:
                 print(f' {card}', end='')
             print()
-            print(f'(Hand Value: {player.hand_value})')
+            print(f'(Hand Value: {self.player.hand_value})')
 
-    def initiilize_game(self, player: Entity, dealer: Entity, deck: CardDeck) -> None:
+    def initiilize_game(self) -> None:
         for _ in range(2):
-            drawn_card: str = deck.picked_up()
-            player.update(drawn_card)
+            drawn_card: str = self.card_deck.picked_up()
+            self.player.update(drawn_card)
 
         for _ in range(2):
-                drawn_card: str = deck.picked_up()
-                dealer.update(drawn_card)
+                drawn_card: str = self.card_deck.picked_up()
+                self.dealer.update(drawn_card)
 
-    def take_player_turn(self, player: Entity, card_deck:CardDeck) -> str:
+    def take_player_turn(self) -> str:
         while True:
             player_choice: str = input("Would you like to Hit?/ (y/n):")
             if not player_choice in ['y', 'n']:
@@ -103,55 +105,51 @@ class GameManager:
             break
 
         if player_choice == 'y':
-            player.update(card_deck.picked_up())
+            self.player.update(self.card_deck.picked_up())
 
         return player_choice
 
-    def take_dealer_turn(self, dealer: Entity, card_deck: CardDeck) -> None:
-        dealer.update(card_deck.picked_up())
+    def take_dealer_turn(self) -> None:
+        self.dealer.update(self.card_deck.picked_up())
 
-    def determine_winner(self, player: Entity, dealer: Entity) -> None:
-        if player.hand_value == 21:
+    def determine_winner(self) -> None:
+        if self.player.hand_value == 21:
             print('You win!')
-        elif player.hand_value > dealer.hand_value:
+        elif self.player.hand_value > self.dealer.hand_value:
             print('You beat the dealer! You win!')
-        elif dealer.has_bust:
+        elif self.dealer.has_bust:
             print('The dealer had busted! You win!')
-        elif player.hand_value == dealer.hand_value:
+        elif self.player.hand_value == self.dealer.hand_value:
             print('Draw...')
         else:
             print('You lose...')
 
 
 def main() -> None:
-    card_deck: CardDeck = CardDeck()
-    player: Entity = Entity()
-    dealer: Entity = Entity()
     gm: GameManager = GameManager()
 
-    gm.initiilize_game(player, dealer, card_deck)
+    gm.initiilize_game()
 
-    player_choice: str = None
-    while not player.has_bust:
-        gm.display_before(player, dealer)
-        player_choice = gm.take_player_turn(player, card_deck)
+    while (not gm.player.has_bust) and gm.player.hand_value != 21:
+        gm.display_before()
+        player_choice: str = gm.take_player_turn()
 
         if player_choice == 'n':
             break
 
 
-    if player.has_bust:
-        gm.display_before(player, dealer)
+    if gm.player.has_bust:
+        gm.display_before()
         print('You busted! You lose..')
         return
 
-    while dealer.hand_value <= 16:
-        gm.display_after(player, dealer)
-        gm.take_dealer_turn(dealer, card_deck)
+    while gm.dealer.hand_value <= 16:
+        gm.display_after()
+        gm.take_dealer_turn()
         input('The dealer will draw. (Press anthing to continue.)')
 
-    gm.display_after(player, dealer)
-    gm.determine_winner(player, dealer)
+    gm.display_after()
+    gm.determine_winner()
 
 if __name__ == '__main__':
     main()
