@@ -57,10 +57,12 @@ class Entity:
 
 
 class GameManager:
-    def __init__(self):
+    def __init__(self, blackjack_value: int, dealer_minimum: int) -> None:
         self.card_deck: CardDeck = CardDeck()
         self.player: Entity = Entity()
         self.dealer: Entity = Entity()
+        self.blackjack_value: int = blackjack_value
+        self.dealer_minimum: int = dealer_minimum
 
     def display_before(self) -> None:
         print('Dealer:', end='')
@@ -110,7 +112,13 @@ class GameManager:
         return player_choice
 
     def take_dealer_turn(self) -> None:
-        self.dealer.update(self.card_deck.picked_up())
+        while self.dealer.hand_value <= self.dealer_minimum:
+            self.display_after()
+            input('The dealer will draw. (Press anthing to continue.)')
+            self.dealer.update(self.card_deck.picked_up())
+
+    def check_player_bust(self) -> bool:
+        return self.player.has_bust
 
     def determine_winner(self) -> None:
         if self.player.hand_value == 21:
@@ -126,11 +134,14 @@ class GameManager:
 
 
 def main() -> None:
-    gm: GameManager = GameManager()
+    blackjack_value: int = 21
+    dealer_minimum: int = 16
+
+    gm: GameManager = GameManager(blackjack_value, dealer_minimum)
 
     gm.initiilize_game()
 
-    while (not gm.player.has_bust) and gm.player.hand_value != 21:
+    while gm.player.hand_value < blackjack_value:
         gm.display_before()
         player_choice: str = gm.take_player_turn()
 
@@ -138,16 +149,12 @@ def main() -> None:
             break
 
 
-    if gm.player.has_bust:
+    if gm.check_player_bust():
         gm.display_before()
         print('You busted! You lose..')
         return
 
-    while gm.dealer.hand_value <= 16:
-        gm.display_after()
-        gm.take_dealer_turn()
-        input('The dealer will draw. (Press anthing to continue.)')
-
+    gm.take_dealer_turn()
     gm.display_after()
     gm.determine_winner()
 
